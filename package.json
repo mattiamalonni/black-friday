@@ -1,42 +1,61 @@
 {
   "name": "black-friday",
-  "version": "0.2.0",
-  "description": "A lightweight, dependency-free utility to calculate Thanksgiving, Black Friday, and Cyber Monday dates for a given year.",
-  "license": "MIT",
+  "version": "0.2.1",
+  "description": "Dates of Thanksgiving, Black Friday and Cyber Monday for any year, and the days left until them. No dependencies.",
   "keywords": [
     "black-friday",
     "cyber-monday",
-    "thanksgiving"
+    "thanksgiving",
+    "holidays",
+    "date",
+    "countdown"
   ],
+  "homepage": "https://github.com/mattiamalonni/black-friday#readme",
+  "bugs": "https://github.com/mattiamalonni/black-friday/issues",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mattiamalonni/black-friday.git"
   },
-  "author": {
-    "name": "Mattia Malonni",
-    "email": "mattia.malonni@gmail.com"
+  "license": "MIT",
+  "author": "Mattia Malonni",
+  "type": "commonjs",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
-  "bugs": {
-    "url": "https://github.com/mattiamalonni/black-friday/issues"
-  },
-  "homepage": "https://github.com/mattiamalonni/black-friday#readme",
   "scripts": {
-    "build": "npm i && tsup",
-    "deploy": "npm i && tsup && npm publish"
+    "build": "tsup",
+    "format": "prettier --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "prettier --check . && npm run typecheck && npm test",
+    "check:package": "publint --strict && attw --pack .",
+    "prepublishOnly": "npm run check && npm run build && npm run check:package"
   },
   "devDependencies": {
-    "@types/node": "^20.12.8",
-    "eslint": "^9.1.1",
-    "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-prettier": "^5.1.3",
-    "prettier": "^3.2.5",
-    "tsup": "^8.0.2",
-    "typescript": "^5.4.5"
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@types/node": "^22.20.7",
+    "prettier": "^3.9.9",
+    "publint": "^0.3.25",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
   }
 }
