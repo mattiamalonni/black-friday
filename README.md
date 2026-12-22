@@ -1,5 +1,9 @@
 # Black Friday 📅
 
+[![npm](https://img.shields.io/npm/v/black-friday)](https://www.npmjs.com/package/black-friday)
+[![CI](https://github.com/mattiamalonni/black-friday/actions/workflows/ci.yml/badge.svg)](https://github.com/mattiamalonni/black-friday/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/npm/l/black-friday)](LICENSE)
+
 A lightweight, dependency-free JavaScript utility to calculate Thanksgiving, Black Friday, and Cyber Monday dates for a given year.
 
 ## Installation
@@ -32,7 +36,7 @@ console.log(blackFriday(2026)); // Returns Black Friday date for 2026
 console.log(cyberMonday(2026)); // Returns Cyber Monday date for 2026
 ```
 
-Want to know how many days are left until the next shopping event?
+Want to know how many days are left until this year's events?
 
 ```typescript
 import { daysUntilThanksgiving, daysUntilBlackFriday, daysUntilCyberMonday } from 'black-friday';
@@ -58,18 +62,22 @@ Returns the date of Cyber Monday (the Monday after Thanksgiving) for the given y
 
 ### `daysUntilThanksgiving(year?: number): number`
 
-Returns the number of days remaining until Thanksgiving Day for the given year. Defaults to the current year if no year is provided.
+Returns the number of calendar days until Thanksgiving Day of the given year: `0` on the day itself, negative once it has passed. Defaults to the current year if no year is provided.
 
 ### `daysUntilBlackFriday(year?: number): number`
 
-Returns the number of days remaining until Black Friday for the given year. Defaults to the current year if no year is provided.
+Returns the number of calendar days until Black Friday of the given year: `0` on the day itself, negative once it has passed. Defaults to the current year if no year is provided.
 
 ### `daysUntilCyberMonday(year?: number): number`
 
-Returns the number of days remaining until Cyber Monday for the given year. Defaults to the current year if no year is provided.
+Returns the number of calendar days until Cyber Monday of the given year: `0` on the day itself, negative once it has passed. Defaults to the current year if no year is provided.
 
 ## Features
 
 - No dependencies
 - Simple and efficient
 - Works in both Node.js and browser environments
+
+## License
+
+[MIT](LICENSE)
