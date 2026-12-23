@@ -1,6 +1,6 @@
 {
   "name": "black-friday",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Dates of Thanksgiving, Black Friday and Cyber Monday for any year, and the days left until them. No dependencies.",
   "keywords": [
     "black-friday",
@@ -17,6 +17,9 @@
     "url": "git+https://github.com/mattiamalonni/black-friday.git"
   },
   "license": "MIT",
+  "bin": {
+    "black-friday": "dist/cli.js"
+  },
   "author": "Mattia Malonni",
   "type": "module",
   "sideEffects": false,

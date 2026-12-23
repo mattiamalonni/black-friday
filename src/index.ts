@@ -1,89 +1,85 @@
-const NOVEMBER = 10;
-const THURSDAY = 4;
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
+import {
+  createCalendar,
+  type Calendar,
+  type GetDate,
+  type GetDaysUntil,
+  type GetDaysUntilNext,
+  type GetNextDate,
+  type IsDate,
+} from './calendar.ts';
+import { createClock } from './time-zone.ts';
 
-const currentYear = (): number => new Date().getFullYear();
+export type { Calendar, EventName } from './calendar.ts';
+export { countdown, type Countdown } from './countdown.ts';
 
-/** Creates a date in November at local midnight. Days after the 30th are in December. */
-function inNovember(year: number, day: number): Date {
-  const date = new Date(year, NOVEMBER, day);
-  // The constructor reads the years from 0 to 99 as 1900 to 1999
-  date.setFullYear(year, NOVEMBER, day);
-  return date;
-}
+const local: Calendar = createCalendar();
 
-function daysAfterThanksgiving(year: number, days: number): Date {
-  const firstWeekday = inNovember(year, 1).getDay();
-  const firstThursday = 1 + ((THURSDAY - firstWeekday + 7) % 7);
-  return inNovember(year, firstThursday + 21 + days);
-}
-
-// Uses UTC because local days last 23 or 25 hours when the clocks change
-const toUTCDay = (date: Date): number =>
-  Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / MS_PER_DAY;
-
-/** Counts calendar days. */
-function daysBetween(from: Date, to: Date): number {
-  return toUTCDay(to) - toUTCDay(from);
-}
-
-type GetDate = (year?: number) => Date;
-
-function findNext(getDate: GetDate, from: Date): Date {
-  const date = getDate(from.getFullYear());
-  return daysBetween(from, date) >= 0 ? date : getDate(from.getFullYear() + 1);
-}
-
-const isSameDay = (getDate: GetDate, date: Date): boolean =>
-  daysBetween(date, getDate(date.getFullYear())) === 0;
+/**
+ * Returns all the functions of this package for a time zone, instead of the one of the system.
+ *
+ * @param timeZone A name such as "America/New_York". It throws a `RangeError` if it does not exist.
+ */
+export const inTimeZone = (timeZone: string): Calendar => createCalendar(createClock(timeZone));
 
 /** Thanksgiving in the United States, the fourth Thursday of November, at local midnight. */
-export const thanksgiving = (year: number = currentYear()): Date => daysAfterThanksgiving(year, 0);
-
+export const thanksgiving: GetDate = local.thanksgiving;
 /** Black Friday, the day after Thanksgiving, at local midnight. */
-export const blackFriday = (year: number = currentYear()): Date => daysAfterThanksgiving(year, 1);
-
+export const blackFriday: GetDate = local.blackFriday;
+/** Small Business Saturday, two days after Thanksgiving, at local midnight. */
+export const smallBusinessSaturday: GetDate = local.smallBusinessSaturday;
 /** Cyber Monday, the Monday after Thanksgiving, at local midnight. */
-export const cyberMonday = (year: number = currentYear()): Date => daysAfterThanksgiving(year, 4);
+export const cyberMonday: GetDate = local.cyberMonday;
+/** Giving Tuesday, the Tuesday after Thanksgiving, at local midnight. */
+export const givingTuesday: GetDate = local.givingTuesday;
 
 /** The first Thanksgiving on or after a date, which is today by default. */
-export const nextThanksgiving = (from: Date = new Date()): Date => findNext(thanksgiving, from);
-
+export const nextThanksgiving: GetNextDate = local.nextThanksgiving;
 /** The first Black Friday on or after a date, which is today by default. */
-export const nextBlackFriday = (from: Date = new Date()): Date => findNext(blackFriday, from);
-
+export const nextBlackFriday: GetNextDate = local.nextBlackFriday;
+/** The first Small Business Saturday on or after a date, which is today by default. */
+export const nextSmallBusinessSaturday: GetNextDate = local.nextSmallBusinessSaturday;
 /** The first Cyber Monday on or after a date, which is today by default. */
-export const nextCyberMonday = (from: Date = new Date()): Date => findNext(cyberMonday, from);
+export const nextCyberMonday: GetNextDate = local.nextCyberMonday;
+/** The first Giving Tuesday on or after a date, which is today by default. */
+export const nextGivingTuesday: GetNextDate = local.nextGivingTuesday;
 
 /** Whether a date, which is today by default, is Thanksgiving. */
-export const isThanksgiving = (date: Date = new Date()): boolean => isSameDay(thanksgiving, date);
-
+export const isThanksgiving: IsDate = local.isThanksgiving;
 /** Whether a date, which is today by default, is Black Friday. */
-export const isBlackFriday = (date: Date = new Date()): boolean => isSameDay(blackFriday, date);
-
+export const isBlackFriday: IsDate = local.isBlackFriday;
+/** Whether a date, which is today by default, is Small Business Saturday. */
+export const isSmallBusinessSaturday: IsDate = local.isSmallBusinessSaturday;
 /** Whether a date, which is today by default, is Cyber Monday. */
-export const isCyberMonday = (date: Date = new Date()): boolean => isSameDay(cyberMonday, date);
+export const isCyberMonday: IsDate = local.isCyberMonday;
+/** Whether a date, which is today by default, is Giving Tuesday. */
+export const isGivingTuesday: IsDate = local.isGivingTuesday;
 
-/** Calendar days until Thanksgiving of a year: 0 on the day itself, negative once it has passed. */
-export const daysUntilThanksgiving = (year: number = currentYear()): number =>
-  daysBetween(new Date(), thanksgiving(year));
-
-/** Calendar days until Black Friday of a year: 0 on the day itself, negative once it has passed. */
-export const daysUntilBlackFriday = (year: number = currentYear()): number =>
-  daysBetween(new Date(), blackFriday(year));
-
-/** Calendar days until Cyber Monday of a year: 0 on the day itself, negative once it has passed. */
-export const daysUntilCyberMonday = (year: number = currentYear()): number =>
-  daysBetween(new Date(), cyberMonday(year));
+/** Calendar days until Thanksgiving of a year: 0 on the day itself, negative after it. */
+export const daysUntilThanksgiving: GetDaysUntil = local.daysUntilThanksgiving;
+/** Calendar days until Black Friday of a year: 0 on the day itself, negative after it. */
+export const daysUntilBlackFriday: GetDaysUntil = local.daysUntilBlackFriday;
+/** Calendar days until Small Business Saturday of a year: 0 on the day itself, negative after it. */
+export const daysUntilSmallBusinessSaturday: GetDaysUntil = local.daysUntilSmallBusinessSaturday;
+/** Calendar days until Cyber Monday of a year: 0 on the day itself, negative after it. */
+export const daysUntilCyberMonday: GetDaysUntil = local.daysUntilCyberMonday;
+/** Calendar days until Giving Tuesday of a year: 0 on the day itself, negative after it. */
+export const daysUntilGivingTuesday: GetDaysUntil = local.daysUntilGivingTuesday;
 
 /** Calendar days until the next Thanksgiving: 0 on the day itself, never negative. */
-export const daysUntilNextThanksgiving = (from: Date = new Date()): number =>
-  daysBetween(from, nextThanksgiving(from));
-
+export const daysUntilNextThanksgiving: GetDaysUntilNext = local.daysUntilNextThanksgiving;
 /** Calendar days until the next Black Friday: 0 on the day itself, never negative. */
-export const daysUntilNextBlackFriday = (from: Date = new Date()): number =>
-  daysBetween(from, nextBlackFriday(from));
-
+export const daysUntilNextBlackFriday: GetDaysUntilNext = local.daysUntilNextBlackFriday;
+/** Calendar days until the next Small Business Saturday: 0 on the day itself, never negative. */
+export const daysUntilNextSmallBusinessSaturday: GetDaysUntilNext =
+  local.daysUntilNextSmallBusinessSaturday;
 /** Calendar days until the next Cyber Monday: 0 on the day itself, never negative. */
-export const daysUntilNextCyberMonday = (from: Date = new Date()): number =>
-  daysBetween(from, nextCyberMonday(from));
+export const daysUntilNextCyberMonday: GetDaysUntilNext = local.daysUntilNextCyberMonday;
+/** Calendar days until the next Giving Tuesday: 0 on the day itself, never negative. */
+export const daysUntilNextGivingTuesday: GetDaysUntilNext = local.daysUntilNextGivingTuesday;
+
+/** Whether a date, which is today by default, is from Thanksgiving to Cyber Monday. */
+export const isCyberWeekend: Calendar['isCyberWeekend'] = local.isCyberWeekend;
+/** The event on a date, which is today by default, or null. */
+export const getEvent: Calendar['getEvent'] = local.getEvent;
+/** The dates of all the events of a year, in order. */
+export const getEvents: Calendar['getEvents'] = local.getEvents;

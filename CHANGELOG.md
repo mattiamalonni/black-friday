@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+### Added
+
+- `inTimeZone`, which returns every function for a given time zone.
+- Small Business Saturday and Giving Tuesday, with the same functions as the other events.
+- `countdown`, which splits the time left into days, hours, minutes and seconds.
+- `isCyberWeekend`, `getEvent` and `getEvents`.
+- `npx black-friday`, which shows the dates in the terminal.
+
 ## 0.3.0
 
 ### Added
