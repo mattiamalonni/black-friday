@@ -10,4 +10,5 @@ assert.deepEqual(new Set(Object.keys(cjs)), new Set(Object.keys(esm)));
 for (const { blackFriday } of [esm, cjs]) {
   assert.equal(blackFriday(2026).toDateString(), 'Fri Nov 27 2026');
 }
+assert.match(esm.toICalendar(2026), /DTSTART;VALUE=DATE:20261127\r\n/);
 console.log(`OK on Node.js ${process.version}`);

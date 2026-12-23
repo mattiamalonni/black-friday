@@ -53,7 +53,7 @@ describe('time zones', () => {
   });
 
   it('offers the same functions as the package', () => {
-    const { countdown: _, inTimeZone: __, ...functions } = events;
+    const { countdown: _, inTimeZone: __, toICalendar: ___, ...functions } = events;
     expect(Object.keys(inTimeZone('UTC')).toSorted()).toEqual(Object.keys(functions).toSorted());
   });
 });
@@ -90,6 +90,87 @@ describe('other events', () => {
       events.isCyberWeekend(new Date(2026, 10, day, 23)),
     );
     expect(days).toEqual([false, true, true, true, false]);
+  });
+});
+
+describe('next event', () => {
+  it('returns the first one on or after a day', () => {
+    const { getNextEvent } = inTimeZone('America/New_York');
+    expect(getNextEvent(date('2026-11-26T04:59:59Z'))).toEqual({
+      event: 'thanksgiving',
+      date: date('2026-11-26T05:00:00Z'),
+      daysUntil: 1,
+    });
+    const names = [26, 27, 28, 29, 30, 31, 32].map(
+      (day) => events.getNextEvent(new Date(2026, 10, day, 12)).event,
+    );
+    expect(names).toEqual([
+      'thanksgiving',
+      'blackFriday',
+      'smallBusinessSaturday',
+      'cyberMonday',
+      'cyberMonday',
+      'givingTuesday',
+      'thanksgiving',
+    ]);
+    expect(events.getNextEvent(new Date(2026, 11, 2)).date).toEqual(events.thanksgiving(2027));
+  });
+});
+
+describe('cyber weekend', () => {
+  const { cyberWeekend, nextCyberWeekend } = inTimeZone('America/New_York');
+  const weekend = { start: date('2026-11-26T05:00:00Z'), end: date('2026-12-01T05:00:00Z') };
+
+  it('ends when Cyber Monday does', () => {
+    expect(cyberWeekend(2026)).toEqual(weekend);
+    vi.setSystemTime(date('2026-03-01T00:00:00Z'));
+    expect(cyberWeekend()).toEqual(weekend);
+  });
+
+  it('stays the same until it is over', () => {
+    expect(nextCyberWeekend(date('2026-02-01T00:00:00Z'))).toEqual(weekend);
+    expect(nextCyberWeekend(date('2026-12-01T04:59:59Z'))).toEqual(weekend);
+    expect(nextCyberWeekend(date('2026-12-01T05:00:00Z'))).toEqual(cyberWeekend(2027));
+  });
+});
+
+describe('iCalendar', () => {
+  it('lists the days of the events', () => {
+    vi.setSystemTime(date('2026-01-02T03:04:05Z'));
+    expect(events.toICalendar(2026, { events: ['blackFriday'] }).split('\r\n')).toEqual([
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//black-friday//EN',
+      'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT',
+      'UID:blackFriday-2026@black-friday',
+      'DTSTAMP:20260102T030405Z',
+      'DTSTART;VALUE=DATE:20261127',
+      'SUMMARY:Black Friday',
+      'TRANSP:TRANSPARENT',
+      'END:VEVENT',
+      'END:VCALENDAR',
+      '',
+    ]);
+    expect(events.toICalendar([2026, 2027]).match(/BEGIN:VEVENT/g)).toHaveLength(10);
+  });
+
+  it('gives the same days in every time zone', () => {
+    const days = ['Pacific/Kiritimati', 'America/Los_Angeles'].map((timeZone) => {
+      vi.stubEnv('TZ', timeZone);
+      return events.toICalendar(2026).match(/DATE:\d+/g);
+    });
+    expect(days[0]).toEqual(days[1]);
+  });
+
+  it('escapes and folds the titles', () => {
+    const title = `Sconti, "caffè"; ${'è'.repeat(60)}\nfine`;
+    const file = events.toICalendar(2026, { titles: { blackFriday: title } });
+    const lines = file.split('\r\n');
+    expect(lines.every((line) => new TextEncoder().encode(line).length <= 75)).toBe(true);
+    expect(file.replaceAll('\r\n ', '')).toContain(
+      `SUMMARY:Sconti\\, "caffè"\\; ${'è'.repeat(60)}\\nfine\r\n`,
+    );
   });
 });
 

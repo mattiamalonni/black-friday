@@ -1,15 +1,8 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
 
-import { inTimeZone, type EventName } from './index.ts';
-
-const NAMES: Record<EventName, string> = {
-  thanksgiving: 'Thanksgiving',
-  blackFriday: 'Black Friday',
-  smallBusinessSaturday: 'Small Business Saturday',
-  cyberMonday: 'Cyber Monday',
-  givingTuesday: 'Giving Tuesday',
-};
+import { inTimeZone, toICalendar, type EventName } from './index.ts';
+import { EVENT_TITLES } from './titles.ts';
 
 const HELP = `Usage: black-friday [year] [options]
 
@@ -18,6 +11,7 @@ Shows the dates of a year, or the next ones.
 Options:
   -z, --time-zone <name>  Time zone, such as America/New_York (default: the one of the system)
       --json              Print JSON
+      --ics               Print a calendar file: black-friday 2026 --ics > events.ics
   -h, --help              Show this help`;
 
 const relativeTime = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
@@ -28,6 +22,7 @@ function run(): string {
     options: {
       'time-zone': { type: 'string', short: 'z' },
       json: { type: 'boolean' },
+      ics: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -44,6 +39,9 @@ function run(): string {
   const year = yearText === undefined ? undefined : Number(yearText);
   const last = year === undefined ? calendar.nextGivingTuesday() : calendar.givingTuesday(year);
   const eventYear = year ?? Number(last.toLocaleDateString('en-US', { timeZone, year: 'numeric' }));
+
+  // Printing it adds the last "\n" again
+  if (values.ics) return toICalendar(eventYear).slice(0, -1);
 
   const daysUntil: Record<EventName, number> = {
     thanksgiving: calendar.daysUntilThanksgiving(eventYear),
@@ -62,7 +60,7 @@ function run(): string {
   return events
     .map(([event, date]) =>
       [
-        NAMES[event].padEnd(25),
+        EVENT_TITLES[event].padEnd(25),
         format.format(date).padEnd(30),
         relativeTime.format(daysUntil[event], 'day'),
       ].join(''),

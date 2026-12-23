@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+### Added
+
+- `getNextEvent`, which returns the first of the five events to come.
+- `cyberWeekend` and `nextCyberWeekend`, which return when the long weekend starts and ends.
+- `toICalendar`, which creates a file for Google Calendar, Outlook and Apple Calendar. In the terminal, `npx black-friday --ics`.
+
 ## 0.4.0
 
 ### Added

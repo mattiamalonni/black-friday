@@ -25,6 +25,20 @@ export type GetDaysUntil = (year?: number) => number;
 /** Returns the calendar days from a date until the next event: 0 on the day itself. */
 export type GetDaysUntilNext = (from?: Date) => number;
 
+/** A span of time. The end is the first moment after it. */
+export interface Period {
+  start: Date;
+  end: Date;
+}
+
+export interface NextEvent {
+  event: EventName;
+  /** The midnight at which it starts. */
+  date: Date;
+  /** Calendar days left: 0 on the day itself. */
+  daysUntil: number;
+}
+
 export interface Calendar {
   thanksgiving: GetDate;
   blackFriday: GetDate;
@@ -58,6 +72,12 @@ export interface Calendar {
 
   /** Tells whether a date is from Thanksgiving to Cyber Monday. The default is today. */
   isCyberWeekend: IsDate;
+  /** Returns when the long weekend of a year starts and ends. The default is the current year. */
+  cyberWeekend: (year?: number) => Period;
+  /** Returns the first long weekend that is not over at a date. The default is now. */
+  nextCyberWeekend: (from?: Date) => Period;
+  /** Returns the first event on or after a date. The default is today. */
+  getNextEvent: (from?: Date) => NextEvent;
   /** Returns the event on a date, or null. The default is today. */
   getEvent: (date?: Date) => EventName | null;
   /** Returns the dates of all the events of a year, in order. The default is the current year. */
@@ -96,6 +116,11 @@ export function createCalendar({ toDate, toDay }: Clock = localClock): Calendar 
   const cyberMonday = createEvent(EVENTS.cyberMonday);
   const givingTuesday = createEvent(EVENTS.givingTuesday);
 
+  const getCyberWeekend = (year: number): Period => ({
+    start: toDate(getThanksgiving(year) + EVENTS.thanksgiving),
+    end: toDate(getThanksgiving(year) + EVENTS.cyberMonday + 1),
+  });
+
   return {
     thanksgiving: thanksgiving.on,
     blackFriday: blackFriday.on,
@@ -130,6 +155,25 @@ export function createCalendar({ toDate, toDay }: Clock = localClock): Calendar 
     isCyberWeekend: (date = new Date()) => {
       const days = daysAfterThanksgiving(toDay(date));
       return days >= EVENTS.thanksgiving && days <= EVENTS.cyberMonday;
+    },
+    cyberWeekend: (year = getYear(today())) => getCyberWeekend(year),
+    nextCyberWeekend: (from = new Date()) => {
+      const day = toDay(from);
+      const year = getYear(day);
+      return getCyberWeekend(daysAfterThanksgiving(day) > EVENTS.cyberMonday ? year + 1 : year);
+    },
+    getNextEvent: (from = new Date()) => {
+      const day = toDay(from);
+      const year = getYear(day);
+      const next = [year, year + 1]
+        .flatMap((eventYear) =>
+          Object.entries(EVENTS).map(([event, offset]) => ({
+            event: event as EventName,
+            day: getThanksgiving(eventYear) + offset,
+          })),
+        )
+        .find((item) => item.day >= day)!;
+      return { event: next.event, date: toDate(next.day), daysUntil: next.day - day };
     },
     getEvent: (date = new Date()) => {
       const days = daysAfterThanksgiving(toDay(date));

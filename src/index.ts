@@ -7,10 +7,12 @@ import {
   type GetNextDate,
   type IsDate,
 } from './calendar.ts';
+import { createICalendar, type ICalendarOptions } from './icalendar.ts';
 import { createClock } from './time-zone.ts';
 
-export type { Calendar, EventName } from './calendar.ts';
+export type { Calendar, EventName, NextEvent, Period } from './calendar.ts';
 export { countdown, type Countdown } from './countdown.ts';
+export type { ICalendarOptions } from './icalendar.ts';
 
 const local: Calendar = createCalendar();
 
@@ -79,7 +81,24 @@ export const daysUntilNextGivingTuesday: GetDaysUntilNext = local.daysUntilNextG
 
 /** Whether a date, which is today by default, is from Thanksgiving to Cyber Monday. */
 export const isCyberWeekend: Calendar['isCyberWeekend'] = local.isCyberWeekend;
+/** When the long weekend of a year starts, on Thanksgiving, and ends, after Cyber Monday. */
+export const cyberWeekend: Calendar['cyberWeekend'] = local.cyberWeekend;
+/** The first long weekend that is not over yet: the current one, or the next. */
+export const nextCyberWeekend: Calendar['nextCyberWeekend'] = local.nextCyberWeekend;
+/** The first event on or after a date, which is today by default. */
+export const getNextEvent: Calendar['getNextEvent'] = local.getNextEvent;
 /** The event on a date, which is today by default, or null. */
 export const getEvent: Calendar['getEvent'] = local.getEvent;
 /** The dates of all the events of a year, in order. */
 export const getEvents: Calendar['getEvents'] = local.getEvents;
+
+/**
+ * Creates an iCalendar file (.ics) with the events of some years, to import them in Google Calendar,
+ * Outlook, Apple Calendar and others. The events last the whole day.
+ *
+ * @param years One or more years, such as `[2026, 2027]`.
+ */
+export const toICalendar = (
+  years: number | readonly number[],
+  options: ICalendarOptions = {},
+): string => createICalendar(inTimeZone('UTC'), [years].flat() as number[], options);
