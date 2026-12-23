@@ -36,41 +36,31 @@ console.log(blackFriday(2026)); // Returns Black Friday date for 2026
 console.log(cyberMonday(2026)); // Returns Cyber Monday date for 2026
 ```
 
-Want to know how many days are left until this year's events?
+How many days are left until the next one?
 
-```typescript
-import { daysUntilThanksgiving, daysUntilBlackFriday, daysUntilCyberMonday } from 'black-friday';
+```javascript
+import { daysUntilNextBlackFriday, isBlackFriday, nextBlackFriday } from 'black-friday';
 
-console.log(daysUntilThanksgiving()); // Days until Thanksgiving this year
-console.log(daysUntilBlackFriday()); // Days until Black Friday
-console.log(daysUntilCyberMonday()); // Days until Cyber Monday
+if (isBlackFriday()) {
+  console.log('Today is Black Friday!');
+} else {
+  console.log(`${daysUntilNextBlackFriday()} days left, on ${nextBlackFriday().toDateString()}`);
+}
 ```
 
 ## API
 
-### `thanksgiving(year?: number): Date`
+Each function exists for the three events: replace `BlackFriday` with `Thanksgiving` or `CyberMonday`.
 
-Returns the date of Thanksgiving (fourth Thursday of November) for the given year. Defaults to the current year if no year is provided.
+| Function                          | Returns                                                                                   |
+| --------------------------------- | ----------------------------------------------------------------------------------------- |
+| `blackFriday(year?)`              | The date in a year, the current one by default                                            |
+| `nextBlackFriday(from?)`          | The first date on or after a day, today by default                                        |
+| `isBlackFriday(date?)`            | Whether a day, today by default, is Black Friday                                          |
+| `daysUntilNextBlackFriday(from?)` | Calendar days until the next one: `0` on the day itself, never negative                   |
+| `daysUntilBlackFriday(year?)`     | Calendar days until the one of a year: `0` on the day itself, negative once it has passed |
 
-### `blackFriday(year?: number): Date`
-
-Returns the date of Black Friday (the day after Thanksgiving) for the given year. Defaults to the current year if no year is provided.
-
-### `cyberMonday(year?: number): Date`
-
-Returns the date of Cyber Monday (the Monday after Thanksgiving) for the given year. Defaults to the current year if no year is provided.
-
-### `daysUntilThanksgiving(year?: number): number`
-
-Returns the number of calendar days until Thanksgiving Day of the given year: `0` on the day itself, negative once it has passed. Defaults to the current year if no year is provided.
-
-### `daysUntilBlackFriday(year?: number): number`
-
-Returns the number of calendar days until Black Friday of the given year: `0` on the day itself, negative once it has passed. Defaults to the current year if no year is provided.
-
-### `daysUntilCyberMonday(year?: number): number`
-
-Returns the number of calendar days until Cyber Monday of the given year: `0` on the day itself, negative once it has passed. Defaults to the current year if no year is provided.
+Dates are at midnight in the local time zone.
 
 ## Features
 

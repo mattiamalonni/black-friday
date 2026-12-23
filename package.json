@@ -1,6 +1,6 @@
 {
   "name": "black-friday",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Dates of Thanksgiving, Black Friday and Cyber Monday for any year, and the days left until them. No dependencies.",
   "keywords": [
     "black-friday",
@@ -18,44 +18,53 @@
   },
   "license": "MIT",
   "author": "Mattia Malonni",
-  "type": "commonjs",
+  "type": "module",
   "sideEffects": false,
   "exports": {
     ".": {
       "import": {
-        "types": "./dist/index.d.mts",
-        "default": "./dist/index.mjs"
-      },
-      "require": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
       }
     },
     "./package.json": "./package.json"
   },
-  "main": "./dist/index.js",
-  "module": "./dist/index.mjs",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsup",
-    "format": "prettier --write .",
-    "typecheck": "tsc --noEmit",
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "typecheck": "tsc",
     "test": "vitest run",
-    "check": "prettier --check . && npm run typecheck && npm test",
+    "test:watch": "vitest",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test",
     "check:package": "publint --strict && attw --pack .",
     "prepublishOnly": "npm run check && npm run build && npm run check:package"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",
     "@types/node": "^22.20.7",
-    "prettier": "^3.9.9",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "publint": "^0.3.25",
-    "tsup": "^8.5.1",
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.12"
+    "tsdown": "^0.23.11",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

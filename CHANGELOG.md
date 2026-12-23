@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0
+
+### Added
+
+- `nextThanksgiving`, `nextBlackFriday` and `nextCyberMonday`, which move to the next year once the event has passed.
+- `daysUntilNextThanksgiving`, `daysUntilNextBlackFriday` and `daysUntilNextCyberMonday`.
+- `isThanksgiving`, `isBlackFriday` and `isCyberMonday`.
+
+### Fixed
+
+- Years before 100 were read as years of the 20th century.
+
 ## 0.2.1
 
 ### Fixed
